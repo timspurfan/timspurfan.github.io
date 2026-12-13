@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="Open evenings for dinner or hanging out with Andy.">
+  <link rel="alternate" type="application/json" href="/availability.json" title="Open evening dates">
   <title>Andy’s free evenings</title>
   <style>
     :root {
       --bg: #f7f7f2;
       --card: #ffffff;
       --ink: #1f2f2a;
-      --muted: #6b7a74;
+      --muted: #52685f;
       --line: #e3e5dc;
       --open: #2f6b52;
       --open-ink: #ffffff;
@@ -49,19 +50,19 @@
 
     .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 24px; }
     .filters button {
-      font: inherit; font-size: 0.9rem; padding: 7px 14px; border-radius: 999px;
+      font: inherit; font-size: 0.9rem; padding: 9px 13px; border-radius: 999px;
       border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
     }
     .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
-    .soonest { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 0 0 32px; }
-    .soonest a {
+    .soonest { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 0 0 24px; }
+    .soonest button {
       display: block; padding: 12px 14px; border-radius: 12px; text-decoration: none;
       background: var(--open); color: var(--open-ink); transition: transform 0.12s ease, filter 0.12s ease;
     }
-    .soonest a:hover { filter: brightness(1.08); }
-    .soonest a:active { transform: scale(0.97); }
-    .soonest .dow { display: block; font-size: 0.8rem; opacity: 0.85; }
+    .soonest button:hover { filter: brightness(1.08); }
+    .soonest button:active { transform: scale(0.97); }
+    .soonest .dow { display: block; font-size: 0.8rem; opacity: 1; }
     .soonest .day { display: block; font-size: 1.1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
     .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
@@ -76,13 +77,13 @@
       border-radius: 8px; font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--closed);
     }
     .grid .cell.past { opacity: 0.35; }
-    .grid a.cell {
+    .grid button.cell {
       color: var(--open); background: var(--open-soft); font-weight: 600; text-decoration: none;
       transition: transform 0.12s ease;
     }
-    .grid a.cell:hover { background: var(--open); color: var(--open-ink); }
-    .grid a.cell:active { transform: scale(0.92); }
-    .grid a.cell.today { box-shadow: inset 0 0 0 2px var(--open); }
+    .grid button.cell:hover { background: var(--open); color: var(--open-ink); }
+    .grid button.cell:active { transform: scale(0.92); }
+    .grid button.cell.today { box-shadow: inset 0 0 0 2px var(--open); }
 
     .legend { display: flex; gap: 16px; font-size: 0.85rem; color: var(--muted); margin: 20px 0 0; flex-wrap: wrap; }
     .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
@@ -94,168 +95,76 @@
     footer { margin-top: 32px; font-size: 0.9rem; color: var(--muted); }
     footer a, .status a { color: var(--open); }
     [hidden] { display: none !important; }
+    button,select { min-height: 44px; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 10px; font: inherit; cursor: pointer; padding: 9px 11px; }
+    button { touch-action: manipulation; }
+    button:focus-visible, select:focus-visible { outline: 3px solid #e19825; outline-offset: 2px; }
+    button.cell,.soonest button { min-height: 0; position: relative; border: 0; padding: 0; }
+    .soonest button { padding: 10px 14px; text-align: left; }
+    button[data-date][aria-pressed=true] { background: var(--ink); color: var(--bg); box-shadow: inset 0 0 0 2px var(--ink); }
+    button[data-date][aria-pressed=true]::after { content: "✓"; position: absolute; right: 6px; top: 5px; font-weight: 700; }
+    .grid button[data-date][aria-pressed=true]::after { top: 0; right: 2px; font-size: 10px; }
+    .filters { margin-bottom: 12px; gap: 6px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .row.space { justify-content: space-between; margin-bottom: 20px; }
+    .link { border: 0; color: var(--open); background: transparent; text-decoration: underline; text-underline-offset: 3px; font-size: .9rem; padding: 8px 0; }
+    #notice { color: var(--muted); font-size: .9rem; }
+    .legend { margin: 0 0 12px; }
+    .legend .picked::before { background: var(--ink); }
+    #tray { position: sticky; bottom: 0; z-index: 2; border-top: 1px solid var(--line); background: var(--card); padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px #0001; }
+    #tray>div { max-width: 42rem; margin: auto; }
+    #tray .row.space { margin: 0 0 6px; }
+    #tray .row { gap: 6px; font-size: .9rem; }
+    #tray a { color: var(--open); }
+    #choices { display: flex; gap: 5px; overflow-x: auto; margin-bottom: 9px; }
+    #choices button { white-space: nowrap; padding: 6px 10px; background: var(--open-soft); border-radius: 32px; font-size: .85rem; }
+    .actions button { flex: auto; min-height: 44px; padding: 9px 6px; font-weight: 600; }
+    .primary { background: var(--open); color: white; }
+    #feedback { pointer-events: none; position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 3; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 14px; text-align:center; }
+    #feedback:empty { display: none; }
+    html { scroll-padding-bottom: 170px; }
+    dialog { background:var(--card); color:var(--ink); width:min(90%,28rem); border:1px solid var(--line); border-radius:16px; }
+    textarea { width:100%; font:inherit; padding:8px; }
+    @media(max-width:480px) { main { padding: 24px 14px 42px; } h1 { font-size:1.7rem; } .soonest { grid-template-columns: repeat(2,minmax(0,1fr)); } }
   </style>
 </head>
 <body>
 <main>
   <h1>Find a night to hang out.</h1>
-  <p class="lede">Open evenings for dinner or drinks, <strong>around <span style="white-space:nowrap">6–10 PM</span> New York time</strong>. Tap a night to send a request. Nothing is booked until we confirm the plan together.</p>
-
-  <div class="filters" role="group" aria-label="Which nights">
-    <button type="button" data-filter="all" aria-pressed="true">Any night</button>
-    <button type="button" data-filter="weekend">Thu–Sun</button>
-    <button type="button" data-filter="frisat">Fri &amp; Sat</button>
-  </div>
-
-  <div id="status" class="status">Checking my calendar…</div>
-
+  <p class="lede">Green nights are open for dinner or drinks around <strong>6–10 PM New York time</strong>. Pick a few and text them to me. Nothing’s reserved until we agree.</p>
+  <div id="status" class="status" role="status">Checking my calendar…</div>
+  <noscript>Enable JavaScript to pick dates, or use Cal.com below.</noscript>
   <section id="results" hidden>
-    <h2>Soonest open</h2>
+    <div id="filters" class="filters" role="group" aria-label="Which nights">
+      <button data-days="">Any night</button>
+      <button data-days="thu,fri,sat,sun">Thu–Sun</button>
+      <button data-days="fri,sat">Fri &amp; Sat</button>
+      <button data-days="sat">Saturdays</button>
+      <button data-days="sun">Sundays</button>
+      <button id="custom" hidden></button>
+    </div>
+    <div class="row space">
+      <select id="month" aria-label="Choose month"><option value="">All months</option></select>
+      <button class="link" id="viewLink">Copy filtered link</button>
+    </div>
+    <p id="notice" role="status" hidden></p>
+    <h2 id="heading">Soonest open</h2>
     <div id="soonest" class="soonest"></div>
-    <p id="none" class="empty" hidden>No open nights match that filter right now.</p>
-
-    <h2>Next 12 months</h2>
+    <p id="none" class="empty" hidden>No open nights match. Try another month or day.</p>
+    <h2 id="range">Next 12 months</h2>
+    <div class="legend"><span class="l-open">Open</span><span class="picked">Selected</span><span class="l-closed">Unavailable or filtered</span></div>
     <div id="months" class="months"></div>
-    <div class="legend"><span class="l-open">Open, tap to request</span><span class="l-closed">Taken</span></div>
   </section>
-
-  <footer>
-    Prefer the full booking page? <a id="cal-link" href="https://cal.com/andrew-smith-7lmbbm/availability">Open it on Cal.com</a>.
-  </footer>
+  <footer>Prefer to request a night directly? <a href="https://cal.com/andrew-smith-7lmbbm/availability">Open Cal.com</a>.</footer>
 </main>
-
-<script>
-(() => {
-  const USER = 'andrew-smith-7lmbbm';
-  const EVENT = 'availability';
-  const TZ = 'America/New_York';
-  const BOOK = `https://cal.com/${USER}/${EVENT}`;
-  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
-    'August', 'September', 'October', 'November', 'December'];
-  const FILTERS = {
-    all: () => true,
-    weekend: dow => dow === 0 || dow >= 4,
-    frisat: dow => dow === 5 || dow === 6,
-  };
-  const SOONEST = 8;
-
-  const $ = id => document.getElementById(id);
-  let slots = {};
-  let filter = 'all';
-  try { filter = localStorage.getItem('availability-filter') || 'all'; } catch (e) {}
-  if (!FILTERS[filter]) filter = 'all';
-
-  // Calendar date strings ("2026-11-06") are New York dates; keep all math in UTC to avoid local shifts.
-  const parts = s => s.split('-').map(Number);
-  const dowOf = s => { const [y, m, d] = parts(s); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
-  const pad = n => String(n).padStart(2, '0');
-  const iso = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
-  const todayNY = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
-
-  function bookUrl(date) {
-    const first = slots[date] && slots[date][0];
-    const p = new URLSearchParams({ month: date.slice(0, 7), date });
-    if (first) p.set('slot', new Date(first.start).toISOString());
-    return `${BOOK}?${p}`;
-  }
-
-  function label(date) {
-    const [, m, d] = parts(date);
-    return `${DOW[dowOf(date)]}, ${MONTHS[m - 1]} ${d}`;
-  }
-
-  function render() {
-    const keep = FILTERS[filter];
-    document.querySelectorAll('.filters button').forEach(b =>
-      b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
-
-    const open = Object.keys(slots).filter(d => d >= todayNY && slots[d].length && keep(dowOf(d))).sort();
-    const openSet = new Set(open);
-
-    const soonest = $('soonest');
-    soonest.replaceChildren(...open.slice(0, SOONEST).map(date => {
-      const [, m, d] = parts(date);
-      const a = document.createElement('a');
-      a.href = bookUrl(date);
-      a.setAttribute('aria-label', `Request ${label(date)}`);
-      a.innerHTML = `<span class="dow">${DOW[dowOf(date)]}</span><span class="day">${MONTHS[m - 1].slice(0, 3)} ${d}</span>`;
-      return a;
-    }));
-    $('none').hidden = open.length > 0;
-
-    const [ty, tm] = parts(todayNY);
-    const months = [];
-    for (let i = 0; i < 12; i++) {
-      const y = ty + Math.floor((tm - 1 + i) / 12);
-      const m = ((tm - 1 + i) % 12) + 1;
-      months.push(monthCard(y, m, openSet));
-    }
-    $('months').replaceChildren(...months);
-  }
-
-  function monthCard(y, m, openSet) {
-    const card = document.createElement('section');
-    card.className = 'month';
-    const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
-    const lead = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
-    let count = 0;
-
-    const grid = document.createElement('div');
-    grid.className = 'grid';
-    DOW.forEach(w => {
-      const el = document.createElement('div');
-      el.className = 'wd';
-      el.textContent = w[0];
-      grid.append(el);
-    });
-    for (let i = 0; i < lead; i++) grid.append(document.createElement('div'));
-    for (let d = 1; d <= days; d++) {
-      const date = iso(y, m, d);
-      let el;
-      if (openSet.has(date)) {
-        count++;
-        el = document.createElement('a');
-        el.href = bookUrl(date);
-        el.setAttribute('aria-label', `Request ${label(date)}`);
-        if (date === todayNY) el.classList.add('today');
-      } else {
-        el = document.createElement('div');
-        if (date < todayNY) el.classList.add('past');
-      }
-      el.classList.add('cell');
-      el.textContent = d;
-      grid.append(el);
-    }
-
-    const header = document.createElement('header');
-    header.innerHTML = `<h3>${MONTHS[m - 1]} ${y}</h3><span class="count">${count} open</span>`;
-    card.append(header, grid);
-    return card;
-  }
-
-  document.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', () => {
-    filter = b.dataset.filter;
-    try { localStorage.setItem('availability-filter', filter); } catch (e) {}
-    render();
-  }));
-
-  const [ty, tm, td] = parts(todayNY);
-  const end = new Date(Date.UTC(ty + 1, tm - 1, td + 1)).toISOString().slice(0, 10);
-  const q = new URLSearchParams({ username: USER, eventTypeSlug: EVENT, start: todayNY, end, timeZone: TZ });
-  fetch(`https://api.cal.com/v2/slots?${q}`, { headers: { 'cal-api-version': '2024-09-04' } })
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(body => {
-      if (body.status !== 'success' || typeof body.data !== 'object') throw new Error('bad response');
-      slots = body.data;
-      $('status').hidden = true;
-      $('results').hidden = false;
-      render();
-    })
-    .catch(() => {
-      $('status').innerHTML = `Couldn’t load my calendar just now. <a href="${BOOK}">Pick a night on Cal.com instead</a>.`;
-    });
-})();
-</script>
+<aside id="tray" aria-label="Selected nights" hidden>
+  <div>
+    <div class="row space"><strong id="count" aria-live="polite"></strong><a id="request" target="_blank" rel="noreferrer">Request on Cal.com ↗</a><button class="link" id="clear">Clear</button></div>
+    <div id="choices"></div>
+    <div class="row actions"><button id="copyText">Copy text</button><button id="copyLink">Copy link</button><button class="primary" id="share">Share dates</button></div>
+  </div>
+</aside>
+<div role="status" id="feedback"></div>
+<dialog id="manual"><form method="dialog"><p>Select and copy below</p><textarea rows="5" readonly></textarea><button>Done</button></form></dialog>
+<script type="module" src="./picker.js"></script>
 </body>
 </html>
