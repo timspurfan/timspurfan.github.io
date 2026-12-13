@@ -44,3 +44,23 @@ This writes static output to `_site/`.
 
 - `_site/` and caches are ignored so only source is versioned.
 - If Bundler reports missing gems, run `bundle install` again.
+
+## Evening availability
+
+The browser reads Cal.com public slots live. Use `/availability/?days=sat,sun`,
+`?month=YYYY-MM` or `?dates=YYYY-MM-DD,YYYY-MM-DD`. Dates are suggestions,
+never reservations. Opening a link checks its selections against current slots.
+
+GET `/availability.json` returns an anonymous, read-only snapshot of public
+New York evenings. The inclusive range runs through the anniversary, capped
+by the actual booking window. An absent day is not an offer. Check the live
+page again before making plans. No calendar event data or visitor selections
+are used to produce the snapshot.
+
+The refresh workflow checks hourly and on manual dispatch on master. It only
+commits when dates or bounds change. generated_at is the last **change**,
+not the last check. Changes remain in public Git history. Failed requests
+leave the previous snapshot intact. Review the Actions run if the start date
+falls behind New York's current date. Disable the refresh if the public page
+is retired. Test with Node 22.12+ via `node --test .github/availability/test.mjs`
+and generate with `node .github/availability/update.mjs`.

@@ -1,0 +1,35 @@
+name: Refresh public evenings
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: public-evenings
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test .github/availability/test.mjs
+      - run: node .github/availability/update.mjs
+      - name: Publish changed dates and request a Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git diff --quiet -- availability.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add availability.json
+            git commit -m 'Refresh public evening dates'
+            git push origin HEAD:master
+          elif curl -fsS --max-time 15 https://theandysmith.com/availability.json | cmp -s - availability.json; then
+            exit 0
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
