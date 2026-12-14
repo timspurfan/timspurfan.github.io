@@ -2,183 +2,87 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Find a possible night with Andy, Tiff, or both.">
-  <link rel="alternate" type="application/json" href="/availability.json" title="Open evening dates">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Pick a few evenings with Andy, Tiff, or both. Share a dinner idea or request a night.">
   <title>Find a night with Andy or Tiff</title>
-  <style>
-    :root {
-      --bg: #f7f7f2;
-      --card: #ffffff;
-      --ink: #1f2f2a;
-      --muted: #52685f;
-      --line: #e3e5dc;
-      --open: #2f6b52;
-      --open-ink: #ffffff;
-      --open-soft: #e3efe8;
-      --weekend: #24513e;
-      --closed: #b9c0ba;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #121614;
-        --card: #1a201d;
-        --ink: #e8ece9;
-        --muted: #8e9a95;
-        --line: #2a322e;
-        --open: #3f8a68;
-        --open-ink: #ffffff;
-        --open-soft: #20342a;
-        --weekend: #4fa47c;
-        --closed: #4a534f;
-      }
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-    main { max-width: 44rem; margin: 0 auto; padding: 40px 16px 64px; }
-    h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
-    .lede { margin: 0 0 24px; color: var(--muted); max-width: 34rem; }
-    .lede strong { color: var(--ink); font-weight: 600; }
-    h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
-
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 24px; }
-    .filters button {
-      font: inherit; font-size: 0.9rem; padding: 9px 13px; border-radius: 999px;
-      border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
-    }
-    .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-
-    .soonest { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 0 0 24px; }
-    .soonest button {
-      display: block; padding: 12px 14px; border-radius: 12px; text-decoration: none;
-      background: var(--open); color: var(--open-ink); transition: transform 0.12s ease, filter 0.12s ease;
-    }
-    .soonest button:hover { filter: brightness(1.08); }
-    .soonest button:active { transform: scale(0.97); }
-    .soonest .dow { display: block; font-size: 0.8rem; opacity: 1; }
-    .soonest .day { display: block; font-size: 1.1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-
-    .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-    .month { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px 12px; }
-    .month header { display: flex; justify-content: space-between; align-items: baseline; margin: 0 4px 8px; }
-    .month h3 { margin: 0; font-size: 1rem; }
-    .month .count { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
-    .grid .wd { font-size: 0.7rem; color: var(--muted); padding: 2px 0 4px; }
-    .grid .cell {
-      aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
-      border-radius: 8px; font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--closed);
-    }
-    .grid .cell.past { opacity: 0.35; }
-    .grid button.cell {
-      color: var(--open); background: var(--open-soft); font-weight: 600; text-decoration: none;
-      transition: transform 0.12s ease;
-    }
-    .grid button.cell:hover { background: var(--open); color: var(--open-ink); }
-    .grid button.cell:active { transform: scale(0.92); }
-    .grid button.cell.today { box-shadow: inset 0 0 0 2px var(--open); }
-
-    .legend { display: flex; gap: 16px; font-size: 0.85rem; color: var(--muted); margin: 20px 0 0; flex-wrap: wrap; }
-    .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
-    .legend .l-open::before { background: var(--open-soft); box-shadow: inset 0 0 0 1px var(--open); }
-    .legend .l-closed::before { background: transparent; box-shadow: inset 0 0 0 1px var(--closed); }
-
-    .status { padding: 24px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); color: var(--muted); }
-    .empty { color: var(--muted); margin: 0 0 32px; }
-    footer { margin-top: 32px; font-size: 0.9rem; color: var(--muted); }
-    footer a, .status a { color: var(--open); }
-    [hidden] { display: none !important; }
-    button,select { min-height: 44px; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 10px; font: inherit; cursor: pointer; padding: 9px 11px; }
-    button { touch-action: manipulation; }
-    button:focus-visible, select:focus-visible { outline: 3px solid #e19825; outline-offset: 2px; }
-    button.cell,.soonest button { min-height: 0; position: relative; border: 0; padding: 0; }
-    .soonest button { padding: 10px 14px; text-align: left; }
-    button[data-date][aria-pressed=true] { background: var(--ink); color: var(--bg); box-shadow: inset 0 0 0 2px var(--ink); }
-    button[data-date][aria-pressed=true]::after { content: "✓"; position: absolute; right: 6px; top: 5px; font-weight: 700; }
-    .grid button[data-date][aria-pressed=true]::after { top: 0; right: 2px; font-size: 10px; }
-    .filters { margin-bottom: 12px; gap: 6px; }
-    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .row.space { justify-content: space-between; margin-bottom: 20px; }
-    .link { border: 0; color: var(--open); background: transparent; text-decoration: underline; text-underline-offset: 3px; font-size: .9rem; padding: 8px 0; }
-    #notice { color: var(--muted); font-size: .9rem; }
-    .legend { margin: 0 0 12px; }
-    .legend .picked::before { background: var(--ink); }
-    #tray { position: sticky; bottom: 0; z-index: 2; border-top: 1px solid var(--line); background: var(--card); padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px #0001; }
-    #tray>div { max-width: 42rem; margin: auto; }
-    #tray .row.space { margin: 0 0 6px; }
-    #tray .row { gap: 6px; font-size: .9rem; }
-    #tray a { color: var(--open); }
-    #choices { display: flex; gap: 5px; overflow-x: auto; margin-bottom: 9px; }
-    #choices button { white-space: nowrap; padding: 6px 10px; background: var(--open-soft); border-radius: 32px; font-size: .85rem; }
-    .actions button { flex: auto; min-height: 44px; padding: 9px 6px; font-weight: 600; }
-    .primary { background: var(--open); color: white; }
-    #feedback { pointer-events: none; position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 3; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 14px; text-align:center; }
-    #feedback:empty { display: none; }
-    html { scroll-padding-bottom: 170px; }
-    dialog { background:var(--card); color:var(--ink); width:min(90%,28rem); border:1px solid var(--line); border-radius:16px; }
-    textarea { width:100%; font:inherit; padding:8px; }
-    @media(max-width:480px) { main { padding: 24px 14px 42px; } h1 { font-size:1.7rem; } .soonest { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-    #people { display:grid; grid-template-columns:repeat(3,1fr); padding:4px; border-radius:14px; background:var(--line); margin:8px 0 12px; }
-    #people button { background:transparent; font-weight:600; padding:9px 2px; min-height:44px; border:none; }
-    #people button[aria-pressed=true] { color:var(--open-ink); background:var(--open); }
-    #about { font-size:.93rem; margin:0 0 19px; color:var(--muted); }
-    #about strong { color:var(--ink); }
-    #status { margin-bottom: 16px; }
-  </style>
+  <link rel="alternate" type="application/json" href="/availability.json" title="Andy’s open evenings">
+  <link rel="stylesheet" href="./evenings.css">
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="send" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v12h16V10h-3"/></symbol>
+  <symbol id="fork" viewBox="0 0 24 24"><path d="M3 2v6q3 5 6 0V2M6 2v20M20 22V2q-6 3-5 13h5"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="4" y="7" width="13" height="14" rx="2"/><path d="M8 7V5q0-2 2-2h8q2 0 2 2v10q0 2-3 2"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-2 2m-5 5-2 2a5 5 0 0 1-7-7l2-2"/></symbol>
+</svg>
 <main>
-  <h1>Find a night to hang out.</h1>
-  <p class="lede">Pick a few evenings for dinner or drinks, around <strong>6–10 PM New York time</strong>.</p>
-  <h2 id="whoLabel">Who’s joining?</h2>
-  <div id="people" role="group" aria-labelledby="whoLabel">
-    <button data-who="both">Both</button>
-    <button data-who="andy">Andy only</button>
-    <button data-who="tiff">Tiff only</button>
+  <header><div><h1>Find a night</h1><p>6–10 PM · New York time</p></div>
+    <button id="viewLink" aria-label="Share this calendar view" title="Share this calendar view"><svg><use href="#send"/></svg></button>
+  </header>
+  <div id="people" class="segments" role="group" aria-label="Who’s joining?">
+    <button data-who="both">Both</button><button data-who="andy">Andy only</button><button data-who="tiff">Tiff only</button>
   </div>
-  <p id="about"></p>
-  <div id="status" class="status" role="status">Checking dates…</div>
-  <noscript>Enable JavaScript to pick dates, or use Cal.com below.</noscript>
+  <p id="about" hidden></p>
+  <div id="filters" class="segments" role="group" aria-label="Which nights?">
+    <button data-days="">Any night</button><button data-days="mon,tue,wed,thu">Mon–Thu</button><button data-days="fri,sat">Fri &amp; Sat</button>
+    <button id="more" aria-haspopup="dialog">More <svg class="down"><use href="#chev"/></svg></button>
+  </div>
+  <p id="custom" hidden></p>
+  <p id="status" role="status">Checking dates…</p>
+  <noscript>Enable JavaScript to check evenings.</noscript>
   <section id="results" hidden>
-    <div id="filters" class="filters" role="group" aria-label="Which nights">
-      <button data-days="">Any night</button>
-      <button data-days="mon,tue,wed,thu,fri">Weekdays</button>
-      <button data-days="thu,fri,sat,sun">Thu–Sun</button>
-      <button data-days="fri,sat">Fri &amp; Sat</button>
-      <button data-days="sat">Saturdays</button>
-      <button data-days="sun">Sundays</button>
-      <button id="custom" hidden></button>
-    </div>
-    <div class="row space">
-      <select id="month" aria-label="Choose month"><option value="">All months</option></select>
-      <button class="link" id="viewLink">Copy filtered link</button>
-    </div>
     <p id="notice" role="status" hidden></p>
-    <h2 id="heading">Soonest open</h2>
-    <div id="soonest" class="soonest"></div>
-    <p id="none" class="empty" hidden>No open nights match. Try another month or day.</p>
-    <h2 id="range">Next 12 months</h2>
-    <div class="legend"><span class="l-open">Possible</span><span class="picked">Selected</span><span class="l-closed">Not suggested or filtered</span></div>
-    <div id="months" class="months"></div>
+    <div class="nav">
+      <button id="prev" aria-label="Previous month"><svg class="back"><use href="#chev"/></svg></button>
+      <label class="month"><span id="title" aria-live="polite"></span><svg class="down"><use href="#chev"/></svg><select aria-label="Choose month" id="month"></select></label>
+      <button id="next" aria-label="Next month"><svg><use href="#chev"/></svg></button>
+    </div>
+    <div id="grid"></div>
+    <div id="legend"><span id="open">Open</span><span>Selected</span><span>Unavailable</span><span id="excluded">Filtered</span></div>
+    <button id="jump" hidden></button>
+    <button class="placeRow" aria-haspopup="dialog"><svg><use href="#fork"/></svg><span><strong>Places to try</strong><small>Optional · Pick a restaurant</small></span><svg><use href="#chev"/></svg></button>
+    <section id="upcoming"><h2>Next open nights</h2><div id="soonest"></div></section>
   </section>
-  <footer>Request a night with Andy only. <a href="https://cal.com/andrew-smith-7lmbbm/availability">Open Cal.com</a>.</footer>
+  <footer>Pick one night to request it on <a href="https://cal.com/andrew-smith-7lmbbm/availability" rel="noreferrer">Cal.com</a>, or share a few options.</footer>
 </main>
-<aside id="tray" aria-label="Selected nights" hidden>
-  <div>
-    <div class="row space"><strong id="count" aria-live="polite"></strong><a id="request" target="_blank" rel="noreferrer">Request on Cal.com ↗</a><button class="link" id="clear">Clear</button></div>
-    <div id="choices"></div>
-    <div class="row actions"><button id="copyText">Copy text</button><button id="copyLink">Copy link</button><button class="primary" id="share">Share dates</button></div>
-  </div>
-</aside>
-<div role="status" id="feedback"></div>
+<aside id="tray" hidden><div><button id="count" aria-live="polite"></button><button class="primary" id="review">Review &amp; share</button></div></aside>
+<dialog id="plan" aria-labelledby="planTitle">
+  <header><h2 id="planTitle">Your plan</h2><button class="close" aria-label="Close plan">×</button></header>
+  <div id="reply" hidden><p>Pick a night to reply, or suggest different dates.</p><div id="options"></div><button id="editDates">Suggest other dates</button></div>
+  <div id="choices"></div>
+  <button class="placeRow" aria-haspopup="dialog"><svg><use href="#fork"/></svg><span><small>Restaurant (optional)</small><strong>Pick a place</strong></span><svg><use href="#chev"/></svg></button>
+  <label for="message">Message</label><textarea id="message" rows="3" maxlength="2000"></textarea>
+  <button class="primary wide" id="share"><svg><use href="#send"/></svg>Share</button>
+  <div class="pair"><button id="copyText"><svg><use href="#copy"/></svg>Copy text</button><button id="copyLink"><svg><use href="#link"/></svg>Copy link</button></div>
+  <section id="booking">
+    <label id="chooseOne">Request one night with Andy<select id="one" aria-label="Night to request"></select></label>
+    <p id="where" hidden>The restaurant goes in the notes. Enter it again under “Where should we go?”</p>
+    <a id="request" class="wide" target="_blank" rel="noreferrer">Request on Cal.com ↗</a>
+  </section>
+  <p id="fine"></p><button id="clear">Clear dates</button>
+</dialog>
+<dialog id="week" aria-labelledby="daysTitle">
+  <header><h2 id="daysTitle">Choose nights</h2><button class="close" aria-label="Close days">×</button></header>
+  <div id="individual"></div><div id="presets"></div>
+  <button id="apply" class="primary wide">Show nights</button>
+</dialog>
+<dialog id="places" aria-labelledby="placesTitle">
+  <header><h2 id="placesTitle">Places to try</h2><button class="close" aria-label="Close places">×</button></header>
+  <p>From Andy’s list. Check hours and table availability separately.</p>
+  <div id="venues"></div>
+  <button id="skip" class="wide">Leave it open</button>
+</dialog>
+<dialog id="view" aria-labelledby="viewTitle">
+  <header><h2 id="viewTitle">Share this view</h2><button class="close" aria-label="Close view">×</button></header>
+  <p id="summary"></p>
+  <button id="sendView" class="primary wide">Share calendar</button><button id="copyView" class="wide">Copy calendar link</button>
+  <button id="toPlan" class="wide">Share selected dates instead</button>
+</dialog>
 <dialog id="manual"><form method="dialog"><p>Select and copy below</p><textarea rows="5" readonly></textarea><button>Done</button></form></dialog>
-<script type="module" src="./picker.js?v=people1"></script>
+<div id="feedback" role="status"></div>
+<script type="module" src="./picker.js?v=mobile2"></script>
 </body>
 </html>
