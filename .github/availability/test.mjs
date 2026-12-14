@@ -42,3 +42,18 @@ test('no stale, past or malformed suggestions',()=>{
   assert.throws(()=>suggestions({...feed,as_of:'2026-12-01'},range,now));
   assert.throws(()=>suggestions({...feed,possible_dates:['bad']},range,now));
 });
+
+import {normalize,matches,draft,places,requestUrl} from '../../availability/plan.js';
+test('weeknights exclude Friday while old weekday links and custom days still work',()=>{
+  assert.equal(matches('2026-12-18','mon,tue,wed,thu'),false);
+  assert.equal(matches('2026-12-18',normalize('mon,tue,wed,thu,fri')),true);
+  assert.equal(normalize('SUN,wed,wed,other'),'wed,sun');
+  assert.equal(normalize('mon,tue,wed,thu,fri,sat,sun'),'');
+});
+test('date ideas and restaurant carry into the request without making a reservation',()=>{
+  assert.match(draft(['Dec 21','Dec 22'],places[0],'both'),/UOVO on Dec 21 or Dec 22/);
+  const url=new URL(requestUrl('https://cal.com/example','2026-12-21','2026-12-21T23:00:00Z',places[0]));
+  assert.equal(url.searchParams.get('date'),'2026-12-21');
+  assert.match(url.searchParams.get('notes'),/UOVO/);
+  assert.equal(requestUrl('https://cal.com/example','2026-12-21',null,places[0]),null);
+});

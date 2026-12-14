@@ -73,3 +73,13 @@ The default view and /availability.json stay Andy-only. Use
 Solo views ignore the other person's conflicts. Tiff's date-only suggestions
 are provisional, require confirmation and expire after 48 hours. There is no
 booking link for these views. The hourly job only updates Andy's JSON.
+
+### Mobile planning
+
+Use the month arrows, month menu or swipe. Mon–Thu is the weeknight preset.
+More includes the original Monday–Friday filter and arbitrary day combinations.
+A view link contains the month, participant and filter. A plan link includes
+selected dates, the participant and optionally a curated restaurant ID from
+`availability/plan.js`. Free-text edits are shared as message text only.
+On open, the recipient can pick a date for a reply. Only one Andy-only date
+can go to Cal.com, with optional restaurant notes. No reservation is submitted.
