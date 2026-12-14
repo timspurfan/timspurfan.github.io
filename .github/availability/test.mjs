@@ -24,3 +24,21 @@ test('reject failures instead of reporting no availability',async()=>{
   for(const request of [reply([]), reply({'2026-12-12':[{}]}),async()=>({ok:false})])
     await assert.rejects(slotsFor(range,request));
 });
+
+import {suggestions,available} from '../../availability/people.js';
+test('solo ignores the other person, both requires the same date',()=>{
+  const a=new Map([['a',1],['b',2]]),t=new Map([['b',null],['c',null]]);
+  assert.equal(available('andy',a,null),a);
+  assert.equal(available('tiff',null,t),t);
+  assert.deepEqual([...available('both',a,t).keys()],['b']);
+  assert.equal(available('both',a,null),null);
+  assert.equal(available('both',null,t),null);
+});
+test('no stale, past or malformed suggestions',()=>{
+  const now=new Date('2026-12-13T02:30Z');
+  const feed={timezone:'America/New_York',confirmation_required:true,
+    as_of:'2026-12-12T23:00Z',possible_dates:['2026-12-12','2026-12-13']};
+  assert.deepEqual([...suggestions(feed,range,now).keys()],['2026-12-13']);
+  assert.throws(()=>suggestions({...feed,as_of:'2026-12-01'},range,now));
+  assert.throws(()=>suggestions({...feed,possible_dates:['bad']},range,now));
+});

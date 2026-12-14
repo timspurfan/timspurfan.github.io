@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Open evenings for dinner or hanging out with Andy.">
+  <meta name="description" content="Find a possible night with Andy, Tiff, or both.">
   <link rel="alternate" type="application/json" href="/availability.json" title="Open evening dates">
-  <title>Andy’s free evenings</title>
+  <title>Find a night with Andy or Tiff</title>
   <style>
     :root {
       --bg: #f7f7f2;
@@ -125,13 +125,26 @@
     dialog { background:var(--card); color:var(--ink); width:min(90%,28rem); border:1px solid var(--line); border-radius:16px; }
     textarea { width:100%; font:inherit; padding:8px; }
     @media(max-width:480px) { main { padding: 24px 14px 42px; } h1 { font-size:1.7rem; } .soonest { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    #people { display:grid; grid-template-columns:repeat(3,1fr); padding:4px; border-radius:14px; background:var(--line); margin:8px 0 12px; }
+    #people button { background:transparent; font-weight:600; padding:9px 2px; min-height:44px; border:none; }
+    #people button[aria-pressed=true] { color:var(--open-ink); background:var(--open); }
+    #about { font-size:.93rem; margin:0 0 19px; color:var(--muted); }
+    #about strong { color:var(--ink); }
+    #status { margin-bottom: 16px; }
   </style>
 </head>
 <body>
 <main>
   <h1>Find a night to hang out.</h1>
-  <p class="lede">Green nights are open for dinner or drinks around <strong>6–10 PM New York time</strong>. Pick a few and text them to me. Nothing’s reserved until we agree.</p>
-  <div id="status" class="status" role="status">Checking my calendar…</div>
+  <p class="lede">Pick a few evenings for dinner or drinks, around <strong>6–10 PM New York time</strong>.</p>
+  <h2 id="whoLabel">Who’s joining?</h2>
+  <div id="people" role="group" aria-labelledby="whoLabel">
+    <button data-who="both">Both</button>
+    <button data-who="andy">Andy only</button>
+    <button data-who="tiff">Tiff only</button>
+  </div>
+  <p id="about"></p>
+  <div id="status" class="status" role="status">Checking dates…</div>
   <noscript>Enable JavaScript to pick dates, or use Cal.com below.</noscript>
   <section id="results" hidden>
     <div id="filters" class="filters" role="group" aria-label="Which nights">
@@ -151,10 +164,10 @@
     <div id="soonest" class="soonest"></div>
     <p id="none" class="empty" hidden>No open nights match. Try another month or day.</p>
     <h2 id="range">Next 12 months</h2>
-    <div class="legend"><span class="l-open">Open</span><span class="picked">Selected</span><span class="l-closed">Unavailable or filtered</span></div>
+    <div class="legend"><span class="l-open">Possible</span><span class="picked">Selected</span><span class="l-closed">Not suggested or filtered</span></div>
     <div id="months" class="months"></div>
   </section>
-  <footer>Prefer to request a night directly? <a href="https://cal.com/andrew-smith-7lmbbm/availability">Open Cal.com</a>.</footer>
+  <footer>Request a night with Andy only. <a href="https://cal.com/andrew-smith-7lmbbm/availability">Open Cal.com</a>.</footer>
 </main>
 <aside id="tray" aria-label="Selected nights" hidden>
   <div>
@@ -165,6 +178,6 @@
 </aside>
 <div role="status" id="feedback"></div>
 <dialog id="manual"><form method="dialog"><p>Select and copy below</p><textarea rows="5" readonly></textarea><button>Done</button></form></dialog>
-<script type="module" src="./picker.js"></script>
+<script type="module" src="./picker.js?v=people1"></script>
 </body>
 </html>

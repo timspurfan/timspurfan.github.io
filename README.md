@@ -64,3 +64,12 @@ leave the previous snapshot intact. Review the Actions run if the start date
 falls behind New York's current date. Disable the refresh if the public page
 is retired. Test with Node 22.12+ via `node --test .github/availability/test.mjs`
 and generate with `node .github/availability/update.mjs`.
+
+### Who is joining
+
+The default view and /availability.json stay Andy-only. Use
+`/availability/?who=tiff` for suggested nights with Tiff or
+`/availability/?who=both` for the intersection with Andy’s live public slots.
+Solo views ignore the other person's conflicts. Tiff's date-only suggestions
+are provisional, require confirmation and expire after 48 hours. There is no
+booking link for these views. The hourly job only updates Andy's JSON.
