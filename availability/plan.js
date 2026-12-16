@@ -20,9 +20,12 @@ export function draft(labels,place,who){
   const intro=who==='tiff'?'Hey Tiff! ':who==='both'?'Hey you two! ':'';
   return intro+'How about '+(place?'dinner at '+place[1]:'getting together')+' on '+when+'?';
 }
-export function requestUrl(base,date,slot,place){
-  if (!date || !slot) return null;
+export function requestUrl(base,date,slot,place,who="andy"){
+  if (!date || !slot || !['andy','both'].includes(who)) return null;
   const params=new URLSearchParams({month:date.slice(0,7),date,slot});
-  if (place) params.set('notes','Dinner idea: '+place[1]+' · '+place[3]);
+  const notes=[];
+  if (who==='both') notes.push('For Andy and Tiff. Please confirm with both.');
+  if (place) notes.push('Dinner idea: '+place[1]+' · '+place[3]);
+  if (notes.length) params.set('notes',notes.join(' '));
   return base+'?'+params;
 }

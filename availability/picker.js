@@ -1,4 +1,4 @@
-import {places,days,normalize,matches,draft,requestUrl} from './plan.js';
+import {places,days,normalize,matches,draft,requestUrl} from './plan.js?v=joint1';
 import {suggestions, available} from './people.js';
 import {booking, horizon, slotsFor, dayNY, iso} from './slots.js';
 
@@ -57,7 +57,7 @@ function link(kind){
 function describe(){
   for(const b of $('people').children) b.setAttribute('aria-pressed',b.dataset.who===who);
   $('about').hidden=who==='andy';
-  $('about').textContent='Tiff’s calendar is partial. Please confirm with her.';
+  $('about').textContent=who==='both'?'Possible nights for both. Andy receives the request and checks with Tiff.':'Possible nights for Tiff. Confirm by text.';
   document.querySelector('footer').hidden=who!=='andy';
   $('open').textContent=who==='andy'?'Open':'Possible';
   $('upcoming').firstElementChild.textContent=who==='andy'?'Next open nights':'Next possible nights';
@@ -219,18 +219,19 @@ function update(){
   $('one').replaceChildren(new Option('Choose a date…',''),...dates.map(d=>new Option(withYear(d),d)));
   $('one').value=dates.length===1?dates[0]:replying?answer:picks.has(old)?old:'';
   $('chooseOne').hidden=dates.length===1||replying;
-  $('booking').hidden=who!=='andy'||replying&&!answer&&dates.length>1;
+  $('chooseOne').firstChild.textContent=who==='both'?'Request one night with both':'Request one night with Andy';
+  $('booking').hidden=who==='tiff'||replying&&!answer&&dates.length>1;
   bookingLink();
-  $('fine').textContent=(who==='andy'?'Andy still needs to confirm.':'Please confirm by text.')+(place?' This doesn’t reserve a table.':'');
+  $('fine').textContent=(who==='andy'?'Andy still needs to confirm.':who==='both'?'Andy will check with Tiff before confirming.':'Please confirm by text.')+(place?' This doesn’t reserve a table.':'');
 }
 function bookingLink(){
   const d=$('one').value;
-  const url=who==='andy'&&picks.has(d)&&requestUrl(booking,d,slots.get(d),place);
+  const url=picks.has(d)&&requestUrl(booking,d,slots.get(d),place,who);
   $('request').hidden=!url;
   $('where').hidden=!url||!place;
   if(url){
     $('request').href=url;
-    $('request').textContent='Request '+short.format(new Date(d))+' on Cal.com ↗';
+    $('request').textContent='Request '+short.format(new Date(d))+(who==='both'?' for both ↗':' on Cal.com ↗');
   }else $('request').removeAttribute('href');
 }
 $('one').onchange=bookingLink;
