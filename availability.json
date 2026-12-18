@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-17T21:23:46.905Z",
+  "generated_at": "2026-12-18T08:31:54.115Z",
   "timezone": "America/New_York",
   "type": "evening",
   "confirmation_required": true,
-  "start_date": "2026-12-17",
-  "end_date": "2027-12-17",
+  "start_date": "2026-12-18",
+  "end_date": "2027-12-18",
   "available_dates": [
     "2026-12-21",
     "2026-12-26",
