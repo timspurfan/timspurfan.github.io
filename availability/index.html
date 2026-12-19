@@ -8,7 +8,7 @@
   <meta name="description" content="Pick a few evenings with Andy, Tiff, or both. Share a dinner idea or request a night.">
   <title>Find a night with Andy or Tiff</title>
   <link rel="alternate" type="application/json" href="/availability.json" title="Andy’s open evenings">
-  <link rel="stylesheet" href="./evenings.css?v=try1">
+  <link rel="stylesheet" href="./evenings.css?v=map1">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -73,7 +73,10 @@
   <header><h2 id="placesTitle">NYC · Try Next</h2><button class="close" aria-label="Close places">×</button></header>
   <p>Check hours and table availability separately.</p>
   <input id="venueSearch" type="search" placeholder="Name, cuisine or neighborhood" aria-label="Search by name, cuisine or neighborhood" autocomplete="off">
-  <small id="venueCount" role="status"></small>
+  <div class="venueTools">
+    <small id="venueCount" role="status"></small>
+    <a href="https://maps.app.goo.gl/vyiP8MegSbsojg5C7" target="_blank" rel="noopener noreferrer">View all on Google Maps <span aria-hidden="true">↗</span></a>
+  </div>
   <div id="venues"></div>
   <button id="skip" class="wide">Leave it open</button>
 </dialog>
