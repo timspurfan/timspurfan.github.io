@@ -99,3 +99,10 @@ textarea,dialog select{min-height:44px;width:100%;display:block;font-size:16px;p
 #editDates{border:0;text-decoration:underline;font-size:14px;padding:0}
 #where{margin:12px 0 0;font-size:13px}
 #message:disabled{background:var(--off)}
+#places[open]{display:flex;flex-direction:column;height:86dvh}
+#venueSearch{flex:none;margin-top:12px;width:100%;min-height:44px;font:inherit;color:inherit;background:var(--off);border:1px solid var(--line);border-radius:11px;padding:0 12px}
+#venueCount{margin:8px 0}
+#venues{overflow-y:auto;overscroll-behavior:contain;flex:1}
+#venues a{white-space:nowrap;min-height:44px}
+#venues button{min-width:0;overflow-wrap:anywhere}
+#places #skip{flex:none;margin-top:10px}

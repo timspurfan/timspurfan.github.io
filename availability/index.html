@@ -8,7 +8,7 @@
   <meta name="description" content="Pick a few evenings with Andy, Tiff, or both. Share a dinner idea or request a night.">
   <title>Find a night with Andy or Tiff</title>
   <link rel="alternate" type="application/json" href="/availability.json" title="Andy’s open evenings">
-  <link rel="stylesheet" href="./evenings.css">
+  <link rel="stylesheet" href="./evenings.css?v=try1">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -43,7 +43,7 @@
     <div id="grid"></div>
     <div id="legend"><span id="open">Open</span><span>Selected</span><span>Unavailable</span><span id="excluded">Filtered</span></div>
     <button id="jump" hidden></button>
-    <button class="placeRow" aria-haspopup="dialog"><svg><use href="#fork"/></svg><span><strong>Places to try</strong><small>Optional · Pick a restaurant</small></span><svg><use href="#chev"/></svg></button>
+    <button class="placeRow" aria-haspopup="dialog"><svg><use href="#fork"/></svg><span><strong>NYC · Try Next</strong><small>Optional · Pick a restaurant</small></span><svg><use href="#chev"/></svg></button>
     <section id="upcoming"><h2>Next open nights</h2><div id="soonest"></div></section>
   </section>
   <footer>Pick one night to request it on <a href="https://cal.com/andrew-smith-7lmbbm/availability" rel="noreferrer">Cal.com</a>, or share a few options.</footer>
@@ -70,8 +70,10 @@
   <button id="apply" class="primary wide">Show nights</button>
 </dialog>
 <dialog id="places" aria-labelledby="placesTitle">
-  <header><h2 id="placesTitle">Places to try</h2><button class="close" aria-label="Close places">×</button></header>
-  <p>From Andy’s list. Check hours and table availability separately.</p>
+  <header><h2 id="placesTitle">NYC · Try Next</h2><button class="close" aria-label="Close places">×</button></header>
+  <p>Check hours and table availability separately.</p>
+  <input id="venueSearch" type="search" placeholder="Name, cuisine or neighborhood" aria-label="Search by name, cuisine or neighborhood" autocomplete="off">
+  <small id="venueCount" role="status"></small>
   <div id="venues"></div>
   <button id="skip" class="wide">Leave it open</button>
 </dialog>
@@ -83,6 +85,6 @@
 </dialog>
 <dialog id="manual"><form method="dialog"><p>Select and copy below</p><textarea rows="5" readonly></textarea><button>Done</button></form></dialog>
 <div id="feedback" role="status"></div>
-<script type="module" src="./picker.js?v=joint1"></script>
+<script type="module" src="./picker.js?v=try1"></script>
 </body>
 </html>
