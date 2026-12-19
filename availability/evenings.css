@@ -101,7 +101,10 @@ textarea,dialog select{min-height:44px;width:100%;display:block;font-size:16px;p
 #message:disabled{background:var(--off)}
 #places[open]{display:flex;flex-direction:column;height:86dvh}
 #venueSearch{flex:none;margin-top:12px;width:100%;min-height:44px;font:inherit;color:inherit;background:var(--off);border:1px solid var(--line);border-radius:11px;padding:0 12px}
-#venueCount{margin:8px 0}
+.venueTools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+#venueCount{margin:0}
+.venueTools a{display:flex;align-items:center;gap:4px;min-height:44px;font-size:14px;font-weight:550;white-space:nowrap;text-underline-offset:3px}
+@media(max-width:360px){.venueTools a{font-size:13px}}
 #venues{overflow-y:auto;overscroll-behavior:contain;flex:1}
 #venues a{white-space:nowrap;min-height:44px}
 #venues button{min-width:0;overflow-wrap:anywhere}
