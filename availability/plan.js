@@ -1,8 +1,6 @@
-// Only public, curated labels. Do not include private list metadata here.
-export const places = [
+// Resolve older shared links without suggesting retired places.
+export const retiredPlaces = [
   ['uovo','UOVO','Pasta · NoMad · Walk-ins only','13 W 28th St, New York'],
-  ['horsemen','The Four Horsemen','Wine & small plates · Williamsburg','295 Grand St, Brooklyn'],
-  ['muje','Mūje','Asian tasting menu · Midtown','151 W 30th St, New York'],
   ['smithereens','Smithereens','Seafood · East Village','414 E 9th St, New York'],
   ['ambassadors','Ambassadors Clubhouse','Northern Indian · NoMad','1245 Broadway, New York'],
   ['mamas','Mama’s TOO!','Pizza · West Village','West Village, New York']

@@ -43,7 +43,8 @@ test('no stale, past or malformed suggestions',()=>{
   assert.throws(()=>suggestions({...feed,possible_dates:['bad']},range,now));
 });
 
-import {normalize,matches,draft,places,requestUrl} from '../../availability/plan.js';
+import {places,findPlaces} from '../../availability/places.js';
+import {normalize,matches,draft,retiredPlaces,requestUrl} from '../../availability/plan.js';
 test('weeknights exclude Friday while old weekday links and custom days still work',()=>{
   assert.equal(matches('2026-12-18','mon,tue,wed,thu'),false);
   assert.equal(matches('2026-12-18',normalize('mon,tue,wed,thu,fri')),true);
@@ -51,9 +52,25 @@ test('weeknights exclude Friday while old weekday links and custom days still wo
   assert.equal(normalize('mon,tue,wed,thu,fri,sat,sun'),'');
 });
 test('date ideas and restaurant carry into the request without making a reservation',()=>{
-  assert.match(draft(['Dec 21','Dec 22'],places[0],'both'),/UOVO on Dec 21 or Dec 22/);
+  assert.match(draft(['Dec 21','Dec 22'],places[0],'both'),/Cleo on Dec 21 or Dec 22/);
   const url=new URL(requestUrl('https://cal.com/example','2026-12-21','2026-12-21T23:00:00Z',places[0]));
   assert.equal(url.searchParams.get('date'),'2026-12-21');
-  assert.match(url.searchParams.get('notes'),/UOVO/);
+  assert.match(url.searchParams.get('notes'),/Cleo/);
   assert.equal(requestUrl('https://cal.com/example','2026-12-21',null,places[0]),null);
+});
+test('Try Next keeps old links distinct and searches accents, cuisine and area',()=>{
+  const ids=[...places,...retiredPlaces].map(p=>p[0]);
+  assert.equal(new Set(ids).size,ids.length);
+  assert.deepEqual(findPlaces(' '),places);
+  assert.deepEqual(findPlaces('UOVO'),[]);
+  assert.ok(retiredPlaces.some(p=>p[0]==='uovo'));
+  assert.ok(findPlaces('pizza village').some(p=>p[0]==='tamaki'));
+  assert.deepEqual(findPlaces('cesar').map(p=>p[1]),['César']);
+  assert.deepEqual(findPlaces("or'esh").map(p=>p[0]),['oresh']);
+  for(const p of places){
+    assert.ok(p.length===4 && p.every(Boolean));
+    assert.ok(findPlaces(p[1]).includes(p));
+    const link=new URL(requestUrl('https://cal.com/example','2026-12-21','2026-12-21T23:00:00Z',p,'both'));
+    assert.ok(link.searchParams.get('notes').includes(p[1]+' · '+p[3]));
+  }
 });

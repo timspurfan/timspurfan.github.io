@@ -1,4 +1,5 @@
-import {places,days,normalize,matches,draft,requestUrl} from './plan.js?v=joint1';
+import {places,findPlaces} from './places.js?v=try1';
+import {retiredPlaces,days,normalize,matches,draft,requestUrl} from './plan.js?v=try1';
 import {suggestions, available} from './people.js';
 import {booking, horizon, slotsFor, dayNY, iso} from './slots.js';
 
@@ -21,7 +22,7 @@ const period = horizon(new Date());
 const query = new URLSearchParams(location.search);
 const modes={andy:'Andy only',both:'Andy & Tiff',tiff:'Tiff only'};
 let who=Object.hasOwn(modes,query.get('who'))?query.get('who'):'andy';
-let place=places.find(p=>p[0]===query.get('place'));
+let place=[...places,...retiredPlaces].find(p=>p[0]===query.get('place'));
 let filter=normalize(query.get('days'));
 const months=[];
 for(let d=new Date(period.start.slice(0,7)+'-01');iso(d)<=period.end;d.setUTCMonth(d.getUTCMonth()+1)){
@@ -166,8 +167,10 @@ function choose(value){
   $('places').close();
   update();
 }
-document.querySelectorAll('.placeRow').forEach(button=>button.onclick=()=>{
-  $('venues').replaceChildren(...places.map(p=>{
+function renderVenues(){
+  const results=findPlaces($('venueSearch').value);
+  $('venueCount').textContent=results.length ? results.length+(results.length===1?' place':' places') : 'No matches. Try another name or area.';
+  $('venues').replaceChildren(...results.map(p=>{
     const row=el('div',''),b=el('button',p[1]),a=el('a','Map ↗');
     a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p[1]+' '+p[3]);
     a.target='_blank';a.rel='noreferrer';a.setAttribute('aria-label','Map for '+p[1]);
@@ -177,7 +180,15 @@ document.querySelectorAll('.placeRow').forEach(button=>button.onclick=()=>{
     row.append(b,a);
     return row;
   }));
+  $('venues').scrollTop=0;
+}
+$('venueSearch').oninput=renderVenues;
+document.querySelectorAll('.placeRow').forEach(button=>button.onclick=()=>{
+  $('venueSearch').value='';
+  renderVenues();
   dlg('places');
+  $('venues').scrollTop=0;
+  $('venues').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
 });
 $('skip').onclick=()=>choose(undefined);
 function update(){
@@ -186,7 +197,7 @@ function update(){
   document.querySelectorAll('[data-date]').forEach(b=>b.setAttribute('aria-pressed',picks.has(b.dataset.date)));
   $('tray').hidden=!dates.length;
   $('count').textContent=dates.length+(dates.length===1?' night':' nights');
-  document.querySelector('main .placeRow strong').textContent=place?.[1]||'Places to try';
+  document.querySelector('main .placeRow strong').textContent=place?.[1]||'NYC · Try Next';
   document.querySelector('main .placeRow small').textContent=place?.[2]||'Optional · Pick a restaurant';
   document.querySelector('#plan .placeRow strong').textContent=place?.[1]||'Pick a place';
   if(answer&&!picks.has(answer))answer='';
