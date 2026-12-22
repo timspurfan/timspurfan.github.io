@@ -2,54 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Pick a night and text us.">
   <title>Andy &amp; Tiff</title>
-  <meta property="og:type" content="website">
   <meta property="og:title" content="Andy &amp; Tiff">
   <meta property="og:description" content="Pick a night and text us.">
-  <meta property="og:url" content="https://theandysmith.com/availability/">
   <meta property="og:image" content="https://theandysmith.com/availability/preview.png?v=note1">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Andy &amp; Tiff. Pick a night.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
-  <link rel="alternate" type="application/json" href="/availability.json" title="Andy’s open evenings">
-  <link rel="preload" href="./fonts/commit-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./evenings.css?v=note2">
+  <style>:root{color-scheme:light dark}</style>
+  <script>location.replace('/hang/'+location.search+location.hash)</script>
 </head>
-<body>
-<main>
-  <h1>Andy &amp; Tiff</h1>
-  <p>Pick an underlined night and text us. Evenings, 6 to 10pm.<span id="keys"> Arrow keys work too.</span></p>
-  <p id="who" role="status">Checking our calendars…</p>
-  <p id="only" hidden></p>
-  <p id="notice" role="status" hidden></p>
-  <noscript><p>This page needs JavaScript to check our calendars.</p></noscript>
-  <div id="months"></div>
-  <p><button id="more">More months</button></p>
-  <p id="invite">Rather have an invite? <a id="request" href="https://cal.com/andrew-smith-7lmbbm/availability" target="_blank" rel="noreferrer">Request it on Cal.com</a></p>
-</main>
-<aside id="note" aria-label="Your message" hidden>
-  <p id="to"></p>
-  <p id="message"></p>
-  <p id="spoken" aria-live="polite"></p>
-  <button id="send"></button>
-  <p id="extras"><button id="where"></button><button id="copyText" hidden>Copy message</button><button id="copyLink">Copy link</button></p>
-</aside>
-<dialog id="places" aria-labelledby="placesTitle">
-  <h2 id="placesTitle">Where to?</h2>
-  <p>Places we want to try. Picking one doesn’t book a table. <a href="https://maps.app.goo.gl/vyiP8MegSbsojg5C7" target="_blank" rel="noopener noreferrer">See the map</a></p>
-  <p><button id="surprise">Surprise me</button> or <button id="skip"></button></p>
-  <input id="search" type="search" placeholder="Search name, food or area" aria-label="Search by name, food or area" autocomplete="off">
-  <p id="none" role="status"></p>
-  <ul id="venues"></ul>
-</dialog>
-<dialog id="manual"><form method="dialog"><p>Select and copy</p><textarea rows="5" readonly aria-label="Text to copy"></textarea><button>Done</button></form></dialog>
-<script type="module" src="./picker.js?v=note3"></script>
-</body>
+<body><noscript><a href="/hang/">theandysmith.com/hang</a></noscript></body>
 </html>

@@ -33,6 +33,8 @@ export function numberFrom(hash){
   if(!/^\+?\d{10,15}$/.test(digits)) return '';
   return digits[0]==='+'?digits:digits.length===10?'+1'+digits:'+'+digits;
 }
+// Set this to address every text by default. Anyone can read it here.
+export const textTo='';
 export const smsUrl=(text,android,to='')=>'sms:'+to+(android?'?body=':'?&body=')+encodeURIComponent(text);
 export function requestUrl(base,date,slot,place,who="andy"){
   if (!date || !slot || !['andy','both'].includes(who)) return null;

@@ -1,5 +1,5 @@
 import {places,findPlaces} from './places.js?v=try1';
-import {retiredPlaces,days,normalize,matches,draft,requestUrl,whoFrom,smsUrl,numberFrom} from './plan.js?v=note3';
+import {retiredPlaces,days,normalize,matches,draft,requestUrl,whoFrom,smsUrl,numberFrom,textTo} from './plan.js?v=hang1';
 import {suggestions,available} from './people.js';
 import {booking,horizon,slotsFor,dayNY,iso} from './slots.js';
 
@@ -156,25 +156,50 @@ $('more').onclick=()=>{
   $('months').children[next]?.querySelector('button')?.focus({preventScroll:true});
 };
 
+let map,pointed;
+function pointAt(p,move){
+  pointed=p;
+  map?.point(p?.[0],move);
+  $('pointed').replaceChildren(...(p?[p[1]+', '+p[2]+'. ',act('Pick it',()=>choose(p))]:['Drag to look around. Pick a square to see what it is.']));
+}
+async function openMap(){
+  if(map===undefined){
+    map=null;
+    $('mapped').hidden=false;
+    try{
+      const {drawMap}=await import('./map.js?v=hang1');
+      map=await drawMap($('map'),places,p=>pointAt(p));
+    }catch{$('mapped').hidden=true;return;}
+  }
+  map?.resize();
+  map?.show(findPlaces($('search').value));
+  pointAt(place&&places.includes(place)?place:undefined,true);
+}
+$('closer').onclick=()=>map?.zoom(1);
+$('farther').onclick=()=>map?.zoom(-1);
 function choose(value){place=value;$('places').close();update();}
 function venues(){
   const results=findPlaces($('search').value);
+  map?.show(results);
   $('none').textContent=results.length?'':'Nothing matches. Try another name or area.';
   $('venues').replaceChildren(...results.map(p=>{
     const row=el('li'),b=act(undefined,()=>choose(p));
     b.append(el('b',p[1]),el('small',p[2]));
     b.setAttribute('aria-pressed',place===p);
+    // Real movement only, so a list changing under a still mouse doesn't count.
+    row.onmousemove=e=>{if(!phone&&(e.movementX||e.movementY)&&pointed!==p) pointAt(p,true);};
     row.append(b);
     return row;
   }));
 }
-$('search').oninput=venues;
+$('search').oninput=()=>{venues();map?.fit(findPlaces($('search').value));};
 $('where').onclick=()=>{
   $('search').value='';
   $('skip').textContent=place?'No restaurant':'Never mind';
   venues();
   $('places').showModal();
   $('places').scrollTop=0;
+  openMap();
 };
 $('surprise').onclick=()=>{const others=places.filter(p=>p!==place);choose(others[Math.floor(Math.random()*others.length)]);};
 $('skip').onclick=()=>choose(undefined);
@@ -209,7 +234,7 @@ async function copy(button,value,message){
 }
 $('send').onclick=()=>{
   if(!ready()) return;
-  if(texts) location.href=smsUrl(text(),/Android/i.test(navigator.userAgent),who==='tiff'?'':numberFrom(location.hash));
+  if(texts) location.href=smsUrl(text(),/Android/i.test(navigator.userAgent),who==='tiff'?'':numberFrom(location.hash)||textTo);
   else copy($('send'),text(),'Copied. Now text it.');
 };
 $('copyText').hidden=!mac;
@@ -258,7 +283,7 @@ async function refresh(){
   try{
     [andy,tiff]=await Promise.all([
       slotsFor(period).catch(()=>null),
-      fetch('./tiff.json',{cache:'no-store',signal:AbortSignal.timeout(15000)})
+      fetch(new URL('./tiff.json',import.meta.url),{cache:'no-store',signal:AbortSignal.timeout(15000)})
         .then(r=>{if(!r.ok) throw Error();return r.json();})
         .then(feed=>suggestions(feed,period)).catch(()=>null)
     ]);

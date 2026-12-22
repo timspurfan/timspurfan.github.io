@@ -47,7 +47,8 @@ This writes static output to `_site/`.
 
 ## Evening availability
 
-The browser reads Cal.com public slots live. Use `/availability/?days=sat,sun`,
+The browser reads Cal.com public slots live. The page is
+`/hang`; `/availability/` redirects there with its query and hash. Use `/hang/?days=sat,sun`,
 `?month=YYYY-MM` or `?dates=YYYY-MM-DD,YYYY-MM-DD`. Dates are suggestions,
 never reservations. Opening a link checks its selections against current slots.
 
@@ -67,19 +68,19 @@ and generate with `node .github/availability/update.mjs`.
 
 ### Who is joining
 
-The default view and /availability.json stay Andy-only. Use
-`/availability/?who=tiff` for suggested nights with Tiff or
-`/availability/?who=both` for the intersection with Andy’s live public slots.
-Solo views ignore the other person's conflicts. Tiff's date-only suggestions
-are provisional, require confirmation and expire after 48 hours. There is no
-booking link for these views. The hourly job only updates Andy's JSON.
+New visits show nights that work for both. `?who=andy` and `?who=tiff` show one
+person. Links with dates or filters but no `who` predate that default and mean
+Andy. Tiff's dates are provisional and expire after 48 hours; the page then says
+so and offers Andy's nights. `/availability.json` stays Andy-only.
 
-### Mobile planning
+### Texting
 
-Use the month arrows, month menu or swipe. Mon–Thu is the weeknight preset.
-More includes the original Monday–Friday filter and arbitrary day combinations.
-A view link contains the month, participant and filter. A plan link includes
-selected dates, the participant and optionally a curated restaurant ID from
-`availability/plan.js`. Free-text edits are shared as message text only.
-On open, the recipient can pick a date for a reply. Only one Andy-only date
-can go to Cal.com, with optional restaurant notes. No reservation is submitted.
+Picking nights writes a message. Phones and Macs open it in Messages; other
+computers copy it. `/hang/#2015550123` addresses it to that number, which stays
+out of this repo and out of copied links. `textTo` in `availability/plan.js`
+would address every text, publicly.
+
+### Restaurant map
+
+`availability/map.js` draws `places.js` at the coordinates in `spots.js` with
+MapLibre (vendored) and OpenFreeMap tiles. Add both entries for a new place.

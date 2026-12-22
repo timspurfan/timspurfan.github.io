@@ -94,3 +94,8 @@ test('only a plain phone number in a private link becomes the recipient',()=>{
   for(const bad of ['','#','#january','#201555','#2015550123?body=x']) assert.equal(numberFrom(bad),'');
   assert.equal(smsUrl('Hi',false,'+12015550123'),'sms:+12015550123?&body=Hi');
 });
+import {spots} from '../../availability/spots.js';
+test('every place is on the map, in the city',()=>{
+  assert.deepEqual(Object.keys(spots).sort(),places.map(p=>p[0]).sort());
+  for(const [lng,lat] of Object.values(spots)) assert.ok(lng>-74.03&&lng<-73.9&&lat>40.68&&lat<40.82);
+});
