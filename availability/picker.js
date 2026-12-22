@@ -370,6 +370,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 // Draw the month with its lights off while dates load.
 describe();
+$('copyText').hidden=!phone; // The main button already copies on computers.
 for(const b of $('filters').children) b.setAttribute('aria-pressed',b.dataset.days===filter);
 if(!query.has('month')&&months.includes(incoming[0]?.slice(0,7))) month=incoming[0].slice(0,7);
 $('title').textContent=monthTitle.format(new Date(month+'-01'));
