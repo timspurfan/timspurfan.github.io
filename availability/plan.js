@@ -26,8 +26,14 @@ export function whoFrom(query){
   if(['andy','both','tiff'].includes(who)) return who;
   return ['dates','days','month','place'].some(k=>query.has(k))?'andy':'both';
 }
-// No recipient: the page is public, so it never carries a phone number.
-export const smsUrl=(text,android)=>(android?'sms:?body=':'sms:?&body=')+encodeURIComponent(text);
+// The page is public, so it holds no phone number. A link sent privately can carry
+// one after the #, which browsers never send to the server: /availability/#2015550123
+export function numberFrom(hash){
+  const digits=(hash||'').replace(/^#/,'');
+  if(!/^\+?\d{10,15}$/.test(digits)) return '';
+  return digits[0]==='+'?digits:digits.length===10?'+1'+digits:'+'+digits;
+}
+export const smsUrl=(text,android,to='')=>'sms:'+to+(android?'?body=':'?&body=')+encodeURIComponent(text);
 export function requestUrl(base,date,slot,place,who="andy"){
   if (!date || !slot || !['andy','both'].includes(who)) return null;
   const params=new URLSearchParams({month:date.slice(0,7),date,slot});

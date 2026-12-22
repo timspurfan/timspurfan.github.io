@@ -1,5 +1,5 @@
 import {places,findPlaces} from './places.js?v=try1';
-import {retiredPlaces,days,normalize,matches,draft,requestUrl,whoFrom,smsUrl} from './plan.js?v=note1';
+import {retiredPlaces,days,normalize,matches,draft,requestUrl,whoFrom,smsUrl,numberFrom} from './plan.js?v=note3';
 import {suggestions,available} from './people.js';
 import {booking,horizon,slotsFor,dayNY,iso} from './slots.js';
 
@@ -11,7 +11,10 @@ const el=(tag,text,cls)=>{
   return node;
 };
 const act=(text,onclick)=>Object.assign(el('button',text),{onclick});
+// Phones and Macs can open a written message; other computers copy it.
 const phone=matchMedia('(pointer:coarse)').matches;
+const mac=!phone&&/Mac/.test(navigator.platform);
+const texts=phone||mac;
 const format=options=>new Intl.DateTimeFormat('en-US',{...options,timeZone:'UTC'});
 const monthTitle=format({month:'long',year:'numeric'});
 const long=format({weekday:'short',month:'short',day:'numeric'});
@@ -99,19 +102,48 @@ function pick(d){
   if(hidden>0) scrollBy({top:hidden,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 const text=()=>replying?label(answer)+(place?' at '+place[1]:'')+' works for me!':draft(selected().map(label),place,who);
+// Type out only what changed, like editing a line.
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let typed='',typing;
+function type(full){
+  if(full===typed) return;
+  let at=0;
+  while(at<full.length&&full[at]===typed[at]) at++;
+  typed=full;
+  $('spoken').textContent=full;
+  // Keep dates whole when the line wraps.
+  const line=full.replace(/(\w{3}), (\w{3}) (?=\d)/g,'$1,\u00a0$2\u00a0');
+  const box=$('message'),done=document.createTextNode(''),rest=el('i');
+  box.setAttribute('aria-hidden','true');
+  box.replaceChildren(done,el('u'),rest);
+  const step=Math.max(1,Math.ceil((line.length-at)/45));
+  const tick=()=>{
+    at=still?line.length:Math.min(line.length,at+step);
+    done.data=line.slice(0,at);rest.textContent=line.slice(at);
+    box.classList.toggle('typing',at<line.length);
+    if(at===line.length) clearInterval(typing);
+  };
+  clearInterval(typing);
+  typing=setInterval(tick,14);
+  tick();
+}
 function update(){
   const dates=selected();
   if(replying&&dates.length===1) answer=dates[0];
   const waiting=replying&&!answer;
-  history.replaceState(null,'',link(dates));
+  // Keep a private number in this visitor's address, never in links they copy.
+  history.replaceState(null,'',link(dates)+(numberFrom(location.hash)?location.hash:''));
   document.querySelectorAll('[data-date]').forEach(b=>b.setAttribute('aria-pressed',waiting||!replying?picks.has(b.dataset.date):b.dataset.date===answer));
   $('note').hidden=!dates.length;
+  if(!dates.length) typed='';
   if(dates.length){
-    if(waiting) $('message').replaceChildren('Which night works?',el('br'),...dates.map(d=>Object.assign(act(label(d),()=>pick(d)),{className:'night'})));
-    else $('message').textContent=text();
+    if(waiting) typed='',clearInterval(typing),$('message').removeAttribute('aria-hidden'),$('message').replaceChildren('Which night works?',el('br'),...dates.map(d=>Object.assign(act(label(d),()=>pick(d)),{className:'night'})));
+    else type(text());
+    $('to').textContent='Your text to '+(who==='both'?'us':who==='andy'?'Andy':'Tiff')+':';
+    $('to').hidden=waiting;
   }
   $('send').hidden=$('extras').hidden=waiting;
-  $('send').textContent=phone?'Text '+(who==='both'?'us':who==='andy'?'Andy':'Tiff'):'Copy message';
+  $('send').textContent=texts?'Text '+(who==='both'?'us':who==='andy'?'Andy':'Tiff'):'Copy message';
   $('where').textContent=place?'Change restaurant':'Add a restaurant';
   $('invite').hidden=who==='tiff';
   const one=answer||(dates.length===1?dates[0]:'');
@@ -144,13 +176,29 @@ $('where').onclick=()=>{
   $('places').showModal();
   $('places').scrollTop=0;
 };
+$('surprise').onclick=()=>{const others=places.filter(p=>p!==place);choose(others[Math.floor(Math.random()*others.length)]);};
 $('skip').onclick=()=>choose(undefined);
+
+// Left and right step through open nights; up and down stay on the same weekday.
+document.addEventListener('keydown',e=>{
+  const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+  if(!step||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')) return;
+  const nights=[...document.querySelectorAll('[data-date]')],from=document.activeElement?.dataset?.date;
+  if(!nights.length||!from&&Math.abs(step)===7) return;
+  if(step<0) nights.reverse();
+  const next=from?nights.find(b=>{
+    const gap=(Date.parse(b.dataset.date)-Date.parse(from))/86400000;
+    return gap*step>0&&(Math.abs(step)===1||gap%7===0);
+  }):nights[0];
+  if(from||next) e.preventDefault();
+  next?.focus();
+});
 
 let timer;
 function flash(button,message){
   clearTimeout(timer);
   button.textContent=message;
-  timer=setTimeout(()=>{$('copyLink').textContent='Copy link';update();},2200);
+  timer=setTimeout(()=>{$('copyLink').textContent='Copy link';$('copyText').textContent='Copy message';update();},2200);
 }
 async function copy(button,value,message){
   try{await navigator.clipboard.writeText(value);flash(button,message);}
@@ -161,9 +209,11 @@ async function copy(button,value,message){
 }
 $('send').onclick=()=>{
   if(!ready()) return;
-  if(phone) location.href=smsUrl(text(),/Android/i.test(navigator.userAgent));
+  if(texts) location.href=smsUrl(text(),/Android/i.test(navigator.userAgent),who==='tiff'?'':numberFrom(location.hash));
   else copy($('send'),text(),'Copied. Now text it.');
 };
+$('copyText').hidden=!mac;
+$('copyText').onclick=()=>{if(ready()) copy($('copyText'),text(),'Copied');};
 $('copyLink').onclick=()=>{if(ready()) copy($('copyLink'),link(answer?[answer]:selected()),'Link copied');};
 $('request').onclick=e=>{if(!ready()) e.preventDefault();};
 

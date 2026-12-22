@@ -44,7 +44,7 @@ test('no stale, past or malformed suggestions',()=>{
 });
 
 import {places,findPlaces} from '../../availability/places.js';
-import {normalize,matches,draft,retiredPlaces,requestUrl,whoFrom,smsUrl} from '../../availability/plan.js';
+import {normalize,matches,draft,retiredPlaces,requestUrl,whoFrom,smsUrl,numberFrom} from '../../availability/plan.js';
 test('weeknights exclude Friday while old weekday links and custom days still work',()=>{
   assert.equal(matches('2026-12-18','mon,tue,wed,thu'),false);
   assert.equal(matches('2026-12-18',normalize('mon,tue,wed,thu,fri')),true);
@@ -87,4 +87,10 @@ test('text message body survives encoding',()=>{
   assert.equal(text,'Your calendar says you’re both free Dec 21. Dinner at Cleo?');
   for(const android of [true,false])
     assert.equal(new URLSearchParams(smsUrl(text+' & more',android).split('?')[1]).get('body'),text+' & more');
+});
+test('only a plain phone number in a private link becomes the recipient',()=>{
+  assert.equal(numberFrom('#2015550123'),'+12015550123');
+  assert.equal(numberFrom('#+442079460000'),'+442079460000');
+  for(const bad of ['','#','#january','#201555','#2015550123?body=x']) assert.equal(numberFrom(bad),'');
+  assert.equal(smsUrl('Hi',false,'+12015550123'),'sms:+12015550123?&body=Hi');
 });
