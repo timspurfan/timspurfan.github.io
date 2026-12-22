@@ -52,7 +52,7 @@ test('weeknights exclude Friday while old weekday links and custom days still wo
   assert.equal(normalize('mon,tue,wed,thu,fri,sat,sun'),'');
 });
 test('date ideas and restaurant carry into the request without making a reservation',()=>{
-  assert.match(draft(['Dec 21','Dec 22'],places[0],'both'),/Cleo on Dec 21 or Dec 22/);
+  assert.equal(draft(['Dec 21','Dec 22'],places[0],'andy'),'Your calendar says you’re free Dec 21 and Dec 22. Dinner at Cleo one of those nights?');
   const url=new URL(requestUrl('https://cal.com/example','2026-12-21','2026-12-21T23:00:00Z',places[0]));
   assert.equal(url.searchParams.get('date'),'2026-12-21');
   assert.match(url.searchParams.get('notes'),/Cleo/);
@@ -84,7 +84,7 @@ test('new visits mean both, older links without a person still mean Andy',()=>{
 });
 test('text message body survives encoding',()=>{
   const text=draft(['Dec 21'],places[0],'both');
-  assert.equal(text,'Are you two free for dinner at Cleo on Dec 21?');
+  assert.equal(text,'Your calendar says you’re both free Dec 21. Dinner at Cleo?');
   for(const android of [true,false])
     assert.equal(new URLSearchParams(smsUrl(text+' & more',android).split('?')[1]).get('body'),text+' & more');
 });

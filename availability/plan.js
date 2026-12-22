@@ -13,10 +13,12 @@ export function normalize(input){
 }
 export const matches=(date,filter)=>!filter||filter.split(',').includes(days[new Date(date).getUTCDay()]);
 
+// Say the page already showed these nights as open, so the reader needn't check again.
 export function draft(labels,place,who){
-  const when=new Intl.ListFormat('en-US',{type:'disjunction'}).format(labels);
-  const ask=who==='tiff'?'Hey Tiff, are you free':who==='both'?'Are you two free':'Are you free';
-  return ask+(place?' for dinner at '+place[1]:'')+' on '+when+'?';
+  const nights=new Intl.ListFormat('en-US').format(labels);
+  const free=who==='both'?'you’re both free':'you’re free';
+  const ask=place?'Dinner at '+place[1]:'Dinner';
+  return 'Your calendar says '+free+' '+nights+'. '+ask+(labels.length>1?' one of those nights?':'?');
 }
 // Links without a person predate the "both" default and meant Andy.
 export function whoFrom(query){
