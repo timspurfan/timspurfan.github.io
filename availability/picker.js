@@ -1,8 +1,9 @@
 import {places,findPlaces} from './places.js?v=try1';
-import {retiredPlaces,days,normalize,matches,draft,requestUrl} from './plan.js?v=try1';
+import {retiredPlaces,days,normalize,matches,draft,requestUrl,whoFrom,smsUrl} from './plan.js?v=clean1';
 import {suggestions, available} from './people.js';
 import {booking, horizon, slotsFor, dayNY, iso} from './slots.js';
 
+const phone=matchMedia('(pointer:coarse)').matches;
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => {
   const node = document.createElement(tag);
@@ -21,7 +22,7 @@ const withYear = d => label(d)+(d.slice(0,7)===period.end.slice(0,7)?', '+d.slic
 const period = horizon(new Date());
 const query = new URLSearchParams(location.search);
 const modes={andy:'Andy only',both:'Andy & Tiff',tiff:'Tiff only'};
-let who=Object.hasOwn(modes,query.get('who'))?query.get('who'):'andy';
+let who=whoFrom(query);
 let place=[...places,...retiredPlaces].find(p=>p[0]===query.get('place'));
 let filter=normalize(query.get('days'));
 const months=[];
@@ -44,7 +45,6 @@ const dayLabel=value=>value?value.split(',').map(d=>weekdays[days.indexOf(d)]).j
 function link(kind){
   const url=new URL(location.pathname,location.origin);
   const p=url.searchParams;
-  if(who!=='andy') p.set('who',who);
   if(kind==='view'||kind==='current'){
     if(filter) p.set('days',filter);
     if(month!==months[0]||kind==='view') p.set('month',month);
@@ -53,14 +53,14 @@ function link(kind){
     if(picks.size) p.set('dates',kind==='reply'&&answer?answer:selected().join(','));
     if(place) p.set('place',place[0]);
   }
+  if(who!=='both'||p.toString()) p.set('who',who);
   return url.href.replaceAll('%2C',',');
 }
 function describe(){
   for(const b of $('people').children) b.setAttribute('aria-pressed',b.dataset.who===who);
-  $('about').hidden=who==='andy';
-  $('about').textContent=who==='both'?'Possible nights for both. Andy receives the request and checks with Tiff.':'Possible nights for Tiff. Confirm by text.';
-  document.querySelector('footer').hidden=who!=='andy';
-  $('open').textContent=who==='andy'?'Open':'Possible';
+  document.querySelector('footer').hidden=who==='tiff';
+  const name=who==='both'?'us':who==='andy'?'Andy':'Tiff';
+  document.querySelectorAll('.send span').forEach(n=>n.textContent=phone?'Text '+name:'Copy message');
   $('upcoming').firstElementChild.textContent=who==='andy'?'Next open nights':'Next possible nights';
 }
 function dateButton(d,small){
@@ -75,41 +75,50 @@ function dateButton(d,small){
   };
   return b;
 }
+function drawWindows(){
+  const grid=$('grid');
+  let lit=0;
+  grid.replaceChildren(...weekdays.map(w=>el('span',w[0],'wd')));
+  const date=new Date(month+'-01');
+  // Phones omit whole past weeks so the first available choices stay in thumb reach.
+  let gone=0;
+  if(month===period.start.slice(0,7)){
+    const today=new Date(period.start);
+    gone=Math.max(0,today.getUTCDate()-today.getUTCDay()-1);
+  }
+  const blanks=date.getUTCDay();
+  for(let i=0;i<blanks;i++) grid.append(el('span','',gone?'gone':''));
+  while(iso(date).startsWith(month)){
+    const d=iso(date);
+    if(d<period.start||d>period.end) grid.append(el('span',date.getUTCDate(),date.getUTCDate()<=gone?'past gone':'past'));
+    else if(!slots.has(d)) grid.append(el('span',date.getUTCDate(),'busy'));
+    else if(!matches(d,filter)) grid.append(el('span',date.getUTCDate(),'filtered'));
+    else{
+      const b=dateButton(d,true);
+      b.style.setProperty('--i',lit++);
+      grid.append(b);
+    }
+    date.setUTCDate(date.getUTCDate()+1);
+  }
+}
 function render(){
   describe();
   const custom=!presets.includes(filter);
   for(const b of $('filters').children) b.setAttribute('aria-pressed',b.id==='more'?custom:b.dataset.days===filter);
   $('custom').hidden=!custom;
   $('custom').textContent='Showing '+dayLabel(filter);
-  $('excluded').hidden=!filter;
   $('month').value=month;
   $('title').textContent=monthTitle.format(new Date(month+'-01'));
   $('prev').disabled=month===months[0];
   $('next').disabled=month===months.at(-1);
   const open=[...slots.keys()].filter(d=>matches(d,filter));
-  const grid=$('grid');
-  grid.replaceChildren(...weekdays.map(w=>el('span',w[0],'wd')));
-  const date=new Date(month+'-01');
-  // Omit whole past weeks so the first available choices stay in thumb reach.
-  if(month===period.start.slice(0,7)){
-    const today=new Date(period.start);
-    date.setUTCDate(Math.max(1,today.getUTCDate()-today.getUTCDay()));
-  }
-  for(let i=0;i<date.getUTCDay();i++) grid.append(el('span',''));
-  while(iso(date).startsWith(month)){
-    const d=iso(date);
-    if(d<period.start||d>period.end) grid.append(el('span',date.getUTCDate(),'past'));
-    else if(!slots.has(d)) grid.append(el('span',date.getUTCDate(),'busy'));
-    else if(!matches(d,filter)) grid.append(el('span',date.getUTCDate(),'filtered'));
-    else grid.append(dateButton(d,true));
-    date.setUTCDate(date.getUTCDate()+1);
-  }
+  drawWindows();
   const next=open.find(d=>d.slice(0,7)>month)||open[0];
   $('jump').hidden=open.some(d=>d.startsWith(month));
   $('jump').textContent=next?'See '+label(next)+' →':filter?'No matching nights · Reset days':'No nights currently available';
   $('jump').disabled=!next&&!filter;
   $('jump').onclick=()=>{if(next)month=next.slice(0,7);else filter='';render();};
-  $('soonest').replaceChildren(...open.slice(0,6).map(d=>dateButton(d,false)));
+  $('soonest').replaceChildren(...open.slice(0,3).map(d=>dateButton(d,false)));
   $('upcoming').hidden=!open.length;
   update();
 }
@@ -196,19 +205,20 @@ function update(){
   history.replaceState(null,'',link('current'));
   document.querySelectorAll('[data-date]').forEach(b=>b.setAttribute('aria-pressed',picks.has(b.dataset.date)));
   $('tray').hidden=!dates.length;
-  $('count').textContent=dates.length+(dates.length===1?' night':' nights');
-  document.querySelector('main .placeRow strong').textContent=place?.[1]||'NYC · Try Next';
-  document.querySelector('main .placeRow small').textContent=place?.[2]||'Optional · Pick a restaurant';
+  $('count').firstElementChild.textContent=dates.length===1?label(dates[0]):dates.length+' nights';
+  $('count').lastElementChild.textContent=place?.[1]||'Edit or add dinner';
+  document.querySelector('main .placeRow strong').textContent=place?.[1]||'Add a restaurant';
+  document.querySelector('main .placeRow small').textContent=place?.[2]||'Optional';
   document.querySelector('#plan .placeRow strong').textContent=place?.[1]||'Pick a place';
   if(answer&&!picks.has(answer))answer='';
   if(replying&&dates.length===1)answer=dates[0];
   const waiting=replying&&!answer;
   for(const id of ['message','share','copyText']) $(id).disabled=waiting;
+  document.querySelector('#plan .send').disabled=waiting;
   $('message').placeholder=waiting?'Pick a date above to draft your reply.':'';
   $('reply').hidden=!replying;
   $('choices').hidden=replying;
   $('planTitle').textContent=replying?'Proposed nights':'Your plan';
-  $('share').lastChild.textContent=replying?'Share reply':'Share';
   $('options').replaceChildren(...(replying?dates:[]).map(d=>{
     const b=el('button',withYear(d));
     b.setAttribute('aria-pressed',answer===d);
@@ -226,31 +236,19 @@ function update(){
   const suggestion=draft(dates.map(withYear),place,who);
   const response=answer?withYear(answer)+(place?' at '+place[1]:'')+' works for me!':'';
   $('message').value=drafts.get(draftKey)??(replying?response:suggestion);
-  const old=$('one').options.length>2?$('one').value:'';
-  $('one').replaceChildren(new Option('Choose a date…',''),...dates.map(d=>new Option(withYear(d),d)));
-  $('one').value=dates.length===1?dates[0]:replying?answer:picks.has(old)?old:'';
-  $('chooseOne').hidden=dates.length===1||replying;
-  $('chooseOne').firstChild.textContent=who==='both'?'Request one night with both':'Request one night with Andy';
-  $('booking').hidden=who==='tiff'||replying&&!answer&&dates.length>1;
-  bookingLink();
-  $('fine').textContent=(who==='andy'?'Andy still needs to confirm.':who==='both'?'Andy will check with Tiff before confirming.':'Please confirm by text.')+(place?' This doesn’t reserve a table.':'');
+  bookingLink(answer||(dates.length===1?dates[0]:''));
+  $('fine').textContent='Not set until '+(who==='both'?'we confirm.':who==='andy'?'Andy confirms.':'Tiff confirms.')+(place?' This doesn’t reserve a table.':'');
 }
-function bookingLink(){
-  const d=$('one').value;
+function bookingLink(d){
   const url=picks.has(d)&&requestUrl(booking,d,slots.get(d),place,who);
   $('request').hidden=!url;
-  $('where').hidden=!url||!place;
-  if(url){
-    $('request').href=url;
-    $('request').textContent='Request '+short.format(new Date(d))+(who==='both'?' for both ↗':' on Cal.com ↗');
-  }else $('request').removeAttribute('href');
+  if(url)$('request').href=url;else $('request').removeAttribute('href');
 }
-$('one').onchange=bookingLink;
 $('request').onclick=e=>{if(!ready())e.preventDefault();};
 $('message').oninput=()=>drafts.set(draftKey,$('message').value);
 $('clear').onclick=()=>{replying=false;answer='';picks.clear();update();};
 $('editDates').onclick=()=>{$('clear').click();$('grid').scrollIntoView({block:'center'});};
-$('review').onclick=$('count').onclick=()=>{if(ready())dlg('plan');};
+$('count').onclick=()=>{if(ready())dlg('plan');};
 let timer;
 function toast(msg){
   const node=$('feedback');
@@ -280,10 +278,16 @@ $('viewLink').onclick=()=>{
 };
 $('copyView').onclick=()=>copy(link('view'),'Calendar link copied');
 $('sendView').onclick=()=>share($('summary').textContent,link('view'));
-$('toPlan').onclick=()=>{$('view').close();$('review').click();};
+$('toPlan').onclick=()=>{$('view').close();$('count').click();};
 $('share').onclick=()=>ready()&&share($('message').value,link('reply'));
 $('copyText').onclick=()=>ready()&&copy($('message').value,'Text copied');
-$('copyLink').onclick=()=>ready()&&copy(link('reply'),'Plan link copied');
+document.querySelectorAll('.send').forEach(b=>b.onclick=()=>{
+  if(!ready())return;
+  if(replying&&!answer)return dlg('plan');
+  const text=$('message').value;
+  if(phone)location.href=smsUrl(text,/Android/i.test(navigator.userAgent));
+  else copy(text,'Message copied');
+});
 
 let first=true;
 function ready(){
@@ -299,12 +303,20 @@ function show(requested){
   if(!matching){
     if($('places').open)$('places').close();
     slots=new Map();
+    $('status').className='';
     $('results').hidden=$('tray').hidden=true;
     $('status').hidden=false;
     $('plan').close();
     const retry=el('button','Try again');
     retry.onclick=refresh;
-    $('status').replaceChildren('Couldn’t verify these nights. Please check directly. ',retry);
+    $('status').replaceChildren('Couldn’t check these nights. Try again, or just text. ',retry);
+    // Offer the other calendar openly; never switch people silently.
+    if(who==='both'&&(andy||tiff)){
+      const solo=andy?'andy':'tiff',name=andy?'Andy':'Tiff';
+      const b=el('button','See '+name+'’s nights');
+      b.onclick=()=>$('people').querySelector(`[data-who=${solo}]`).click();
+      $('status').replaceChildren((andy?'Tiff':'Andy')+'’s dates aren’t available right now. ',b,retry);
+    }
     return;
   }
   slots=matching;
@@ -318,7 +330,8 @@ function show(requested){
     $('plan').close();
   }
   $('status').hidden=true;
-  $('results').hidden=false;
+  $('results').hidden=$('results').inert=false;
+  $('results').classList.remove('loading');
   if(first&&!months.includes(query.get('month'))){
     const start=selected()[0]||[...slots.keys()].find(d=>matches(d,filter));
     if(start)month=start.slice(0,7);
@@ -355,5 +368,10 @@ async function refresh(){
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&Date.now()-checked>=300000)refresh();
 });
+// Draw the month with its lights off while dates load.
 describe();
+for(const b of $('filters').children) b.setAttribute('aria-pressed',b.dataset.days===filter);
+if(!query.has('month')&&months.includes(incoming[0]?.slice(0,7))) month=incoming[0].slice(0,7);
+$('title').textContent=monthTitle.format(new Date(month+'-01'));
+drawWindows();
 refresh();

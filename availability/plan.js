@@ -15,9 +15,17 @@ export const matches=(date,filter)=>!filter||filter.split(',').includes(days[new
 
 export function draft(labels,place,who){
   const when=new Intl.ListFormat('en-US',{type:'disjunction'}).format(labels);
-  const intro=who==='tiff'?'Hey Tiff! ':who==='both'?'Hey you two! ':'';
-  return intro+'How about '+(place?'dinner at '+place[1]:'getting together')+' on '+when+'?';
+  const ask=who==='tiff'?'Hey Tiff, are you free':who==='both'?'Are you two free':'Are you free';
+  return ask+(place?' for dinner at '+place[1]:'')+' on '+when+'?';
 }
+// Links without a person predate the "both" default and meant Andy.
+export function whoFrom(query){
+  const who=query.get('who');
+  if(['andy','both','tiff'].includes(who)) return who;
+  return ['dates','days','month','place'].some(k=>query.has(k))?'andy':'both';
+}
+// No recipient: the page is public, so it never carries a phone number.
+export const smsUrl=(text,android)=>(android?'sms:?body=':'sms:?&body=')+encodeURIComponent(text);
 export function requestUrl(base,date,slot,place,who="andy"){
   if (!date || !slot || !['andy','both'].includes(who)) return null;
   const params=new URLSearchParams({month:date.slice(0,7),date,slot});

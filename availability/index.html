@@ -8,7 +8,19 @@
   <meta name="description" content="Pick a few evenings with Andy, Tiff, or both. Share a dinner idea or request a night.">
   <title>Find a night with Andy or Tiff</title>
   <link rel="alternate" type="application/json" href="/availability.json" title="Andy’s open evenings">
-  <link rel="stylesheet" href="./evenings.css?v=map1">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Find a night with Andy or Tiff">
+  <meta property="og:description" content="Pick an evening and text us.">
+  <meta property="og:url" content="https://theandysmith.com/availability/">
+  <meta property="og:image" content="https://theandysmith.com/availability/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A calendar with open evenings highlighted">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f7f7fa" media="(prefers-color-scheme:light)">
+  <meta name="theme-color" content="#12172a" media="(prefers-color-scheme:dark)">
+  <link rel="preload" href="./fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./evenings.css?v=clean1">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -17,52 +29,52 @@
   <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="copy" viewBox="0 0 24 24"><rect x="4" y="7" width="13" height="14" rx="2"/><path d="M8 7V5q0-2 2-2h8q2 0 2 2v10q0 2-3 2"/></symbol>
   <symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-2 2m-5 5-2 2a5 5 0 0 1-7-7l2-2"/></symbol>
+  <symbol id="text" viewBox="0 0 24 24"><path d="M12 4c5 0 9 3.200 9 7.300s-4 7.300-9 7.300q-1.600 0-3-.4L4 20.500l1.200-3.900Q3 14.500 3 11.300C3 7.200 7 4 12 4z"/></symbol>
 </svg>
 <main>
-  <header><div><h1>Find a night</h1><p>6–10 PM · New York time</p></div>
+  <header id="top"><div><h1>Find a night</h1><p>Pick a highlighted night, 6–10 PM.</p></div>
     <button id="viewLink" aria-label="Share this calendar view" title="Share this calendar view"><svg><use href="#send"/></svg></button>
   </header>
   <div id="people" class="segments" role="group" aria-label="Who’s joining?">
     <button data-who="both">Both</button><button data-who="andy">Andy only</button><button data-who="tiff">Tiff only</button>
   </div>
-  <p id="about" hidden></p>
   <div id="filters" class="segments" role="group" aria-label="Which nights?">
     <button data-days="">Any night</button><button data-days="mon,tue,wed,thu">Mon–Thu</button><button data-days="fri,sat">Fri &amp; Sat</button>
     <button id="more" aria-haspopup="dialog">More <svg class="down"><use href="#chev"/></svg></button>
   </div>
   <p id="custom" hidden></p>
-  <p id="status" role="status">Checking dates…</p>
+  <p id="status" class="quiet" role="status">Checking dates…</p>
   <noscript>Enable JavaScript to check evenings.</noscript>
-  <section id="results" hidden>
+  <section id="results" class="loading" inert>
     <p id="notice" role="status" hidden></p>
+    <div id="calendar">
     <div class="nav">
       <button id="prev" aria-label="Previous month"><svg class="back"><use href="#chev"/></svg></button>
       <label class="month"><span id="title" aria-live="polite"></span><svg class="down"><use href="#chev"/></svg><select aria-label="Choose month" id="month"></select></label>
       <button id="next" aria-label="Next month"><svg><use href="#chev"/></svg></button>
     </div>
     <div id="grid"></div>
-    <div id="legend"><span id="open">Open</span><span>Selected</span><span>Unavailable</span><span id="excluded">Filtered</span></div>
     <button id="jump" hidden></button>
-    <button class="placeRow" aria-haspopup="dialog"><svg><use href="#fork"/></svg><span><strong>NYC · Try Next</strong><small>Optional · Pick a restaurant</small></span><svg><use href="#chev"/></svg></button>
+    </div>
+    <button class="placeRow" aria-haspopup="dialog"><svg><use href="#fork"/></svg><span><strong>Add a restaurant</strong><small>Optional</small></span><svg><use href="#chev"/></svg></button>
     <section id="upcoming"><h2>Next open nights</h2><div id="soonest"></div></section>
   </section>
-  <footer>Pick one night to request it on <a href="https://cal.com/andrew-smith-7lmbbm/availability" rel="noreferrer">Cal.com</a>, or share a few options.</footer>
+  <aside id="tray" hidden><div>
+    <button id="count" aria-haspopup="dialog"><strong aria-live="polite"></strong><small>Edit or add dinner</small></button>
+    <button class="primary send"><svg><use href="#text"/></svg><span>Text us</span></button>
+  </div></aside>
+  <footer>Prefer a calendar invite? <a href="https://cal.com/andrew-smith-7lmbbm/availability" rel="noreferrer">Request on Cal.com</a></footer>
 </main>
-<aside id="tray" hidden><div><button id="count" aria-live="polite"></button><button class="primary" id="review">Review &amp; share</button></div></aside>
 <dialog id="plan" aria-labelledby="planTitle">
   <header><h2 id="planTitle">Your plan</h2><button class="close" aria-label="Close plan">×</button></header>
   <div id="reply" hidden><p>Pick a night to reply, or suggest different dates.</p><div id="options"></div><button id="editDates">Suggest other dates</button></div>
   <div id="choices"></div>
   <button class="placeRow" aria-haspopup="dialog"><svg><use href="#fork"/></svg><span><small>Restaurant (optional)</small><strong>Pick a place</strong></span><svg><use href="#chev"/></svg></button>
   <label for="message">Message</label><textarea id="message" rows="3" maxlength="2000"></textarea>
-  <button class="primary wide" id="share"><svg><use href="#send"/></svg>Share</button>
-  <div class="pair"><button id="copyText"><svg><use href="#copy"/></svg>Copy text</button><button id="copyLink"><svg><use href="#link"/></svg>Copy link</button></div>
-  <section id="booking">
-    <label id="chooseOne">Request one night with Andy<select id="one" aria-label="Night to request"></select></label>
-    <p id="where" hidden>The restaurant goes in the notes. Enter it again under “Where should we go?”</p>
-    <a id="request" class="wide" target="_blank" rel="noreferrer">Request on Cal.com ↗</a>
-  </section>
-  <p id="fine"></p><button id="clear">Clear dates</button>
+  <button class="primary wide send"><svg><use href="#text"/></svg><span>Text us</span></button>
+  <div class="pair"><button id="copyText"><svg><use href="#copy"/></svg>Copy text</button><button id="share"><svg><use href="#send"/></svg>Share link</button></div>
+  <p id="fine"></p>
+  <div class="pair quietLinks"><a id="request" target="_blank" rel="noreferrer">Request on Cal.com ↗</a><button id="clear">Clear dates</button></div>
 </dialog>
 <dialog id="week" aria-labelledby="daysTitle">
   <header><h2 id="daysTitle">Choose nights</h2><button class="close" aria-label="Close days">×</button></header>
@@ -88,6 +100,6 @@
 </dialog>
 <dialog id="manual"><form method="dialog"><p>Select and copy below</p><textarea rows="5" readonly></textarea><button>Done</button></form></dialog>
 <div id="feedback" role="status"></div>
-<script type="module" src="./picker.js?v=try1"></script>
+<script type="module" src="./picker.js?v=clean1"></script>
 </body>
 </html>

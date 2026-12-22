@@ -44,7 +44,7 @@ test('no stale, past or malformed suggestions',()=>{
 });
 
 import {places,findPlaces} from '../../availability/places.js';
-import {normalize,matches,draft,retiredPlaces,requestUrl} from '../../availability/plan.js';
+import {normalize,matches,draft,retiredPlaces,requestUrl,whoFrom,smsUrl} from '../../availability/plan.js';
 test('weeknights exclude Friday while old weekday links and custom days still work',()=>{
   assert.equal(matches('2026-12-18','mon,tue,wed,thu'),false);
   assert.equal(matches('2026-12-18',normalize('mon,tue,wed,thu,fri')),true);
@@ -73,4 +73,18 @@ test('Try Next keeps old links distinct and searches accents, cuisine and area',
     const link=new URL(requestUrl('https://cal.com/example','2026-12-21','2026-12-21T23:00:00Z',p,'both'));
     assert.ok(link.searchParams.get('notes').includes(p[1]+' · '+p[3]));
   }
+});
+test('new visits mean both, older links without a person still mean Andy',()=>{
+  const who=q=>whoFrom(new URLSearchParams(q));
+  assert.equal(who(''),'both');
+  assert.equal(who('utm_source=x'),'both');
+  assert.equal(who('dates=2026-12-21'),'andy');
+  assert.equal(who('dates=2026-12-21&who=both'),'both');
+  assert.equal(who('who=nobody'),'both');
+});
+test('text message body survives encoding',()=>{
+  const text=draft(['Dec 21'],places[0],'both');
+  assert.equal(text,'Are you two free for dinner at Cleo on Dec 21?');
+  for(const android of [true,false])
+    assert.equal(new URLSearchParams(smsUrl(text+' & more',android).split('?')[1]).get('body'),text+' & more');
 });
